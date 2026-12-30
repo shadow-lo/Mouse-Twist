@@ -81,6 +81,9 @@ mod tests {
     fn files_become_fitting_slices() {
         let folder = std::env::temp_dir().join(format!("mousetwist-drop-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
+        // Shortcuts give long names back, even if this one has a part like "RUNNER~1".
+        let folder = std::fs::canonicalize(&folder).unwrap();
+        let folder = Path::new(folder.to_str().unwrap().trim_start_matches(r"\\?\")).to_path_buf();
         let file = |name: &str, content: &str| {
             let path = folder.join(name);
             std::fs::write(&path, content).unwrap();

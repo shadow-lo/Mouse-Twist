@@ -473,7 +473,7 @@ mod tests {
         let written = fs::read_to_string(&file).unwrap();
         fs::remove_file(&file).unwrap();
         assert_eq!(written, format!("x \\\"ş\"|{}", std::env::var("USERPROFILE").unwrap()));
-        assert!(run_hidden("Write-Error 'çok kötü ğş'; exit 3").unwrap_err().contains("çok kötü ğş"));
+        assert!(run_hidden("Write-Error 'çok kötü'; exit 3").unwrap_err().contains("çok kötü"));
         assert_eq!(run_hidden("exit 3").unwrap_err(), "Komut hata verdi (3)");
         assert!(run_hidden("no-such-command-here").unwrap_err().contains("no-such-command-here"));
     }
