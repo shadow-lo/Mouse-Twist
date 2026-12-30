@@ -1,0 +1,96 @@
+# MouseTwist ayarları. Dosyayı kaydedince değişiklikler hemen uygulanır.
+# Dosyada hata varsa bildirim çıkar ve son geçerli ayarlar kullanılır.
+
+version = 1
+
+# Hazır temalar: "twist", "onyx" (tamamen siyah), "glass".
+# Kendi temaların bu dosyanın yanındaki themes klasöründe durur; dosya adını yaz.
+theme = "twist"
+# false yapılırsa çark hareketsiz açılır.
+animations = true
+
+[trigger]
+# "x2" = İleri yan tuşu, "x1" = Geri yan tuşu, "middle" = orta tuş
+button = "x2"
+# "hold"  = tuşu basılı tut, dilime git, bırak
+# "click" = tuşa bas, çark açık kalır, dilime tıkla (tuş normal işini yapmaz)
+mode = "hold"
+# "hold" modunda tuş bu süreden (milisaniye) kısa basılırsa normal işini yapar.
+hold_ms = 150
+# Bu programlardan biri öndeyken çark açılmaz, tuş normal işini yapar.
+# Örnek: excluded_apps = ["oyun.exe", "photoshop.exe"]
+excluded_apps = []
+
+# Dilimler: 3 ile 11 arası. İlki en üstte, sonrakiler saat yönünde.
+# "Ayarlar" dilimi her zaman en sona kendiliğinden eklenir.
+#
+# action türleri:
+#   { type = "app", path = 'C:\Program Files\Uygulama\uygulama.exe', args = "--secenek" }
+#       Microsoft Store uygulaması: path = 'shell:AppsFolder\<uygulama kimliği>'.
+#       Ayarlar penceresindeki uygulama listesi bunu kendisi yazar.
+#   { type = "file", path = 'D:\Belgeler\Rapor.docx' }
+#   { type = "folder", path = 'D:\Projeler' }
+#   { type = "url", url = "https://github.com" }
+#   { type = "hotkey", keys = "Ctrl+Shift+S" }
+#   { type = "media", key = "play" }
+#       previous, play, next, mute, volume_up, volume_down
+#   { type = "system", command = "lock" }
+#       screenshot, lock, desktop, minimize
+#   { type = "text", text = "Merhaba," }
+#       Kullandığın pencereye yazılır, pano değişmez. Bu dosyada açık durur: şifre yazma.
+#   { type = "command", command = "ipconfig", window = true }
+#       PowerShell komutu. window yazılmazsa pencere açmadan çalışır, hata olursa bildirir.
+#   { type = "group", items = [ ... ] }
+#       1-12 öğe, dış yayda açılır. Örnek: aşağıdaki "Medya" dilimi.
+#
+# Yolları tek tırnak içinde yaz. %USERPROFILE% gibi değişkenler kullanılabilir.
+#
+# Dış yaydaki sekmeler tabs ile değiştirilebilir, tabs = [] yayı kapatır:
+#   app:    open, admin, reveal, copy_path, files
+#           files için action içine liste ekle: files = ['D:\a.txt', 'D:\b.txt']
+#   file:   open, reveal, copy_path, open_with
+#   folder: open, recent, terminal, copy_path
+#
+# icon isteğe bağlıdır. Yazılmazsa uygulamalar kendi logosunu, ötekiler türüne
+# uygun simgeyi gösterir. Seçenekler: app, apps, browser, brush, calculator, camera, check,
+# clock, copy, desktop, dot, download, file, folder, keyboard, lock, mail,
+# minimize, mouse, mute, next, note, open, pin, play, previous, save, settings,
+# shield, star, terminal, text, volume_down, volume_up
+
+[[slices]]
+label = "İndirilenler"
+icon = "download"
+action = { type = "folder", path = "shell:Downloads" }
+
+[[slices]]
+label = "Tarayıcı"
+action = { type = "url", url = "https://www.google.com" }
+
+[[slices]]
+label = "Belgeler"
+action = { type = "folder", path = "shell:Personal" }
+
+[[slices]]
+label = "Not Defteri"
+action = { type = "app", path = '%SystemRoot%\System32\notepad.exe' }
+
+[[slices]]
+label = "Medya"
+icon = "play"
+action = { type = "group", items = [
+    { label = "Önceki", action = { type = "media", key = "previous" } },
+    { label = "Oynat", action = { type = "media", key = "play" } },
+    { label = "Sonraki", action = { type = "media", key = "next" } },
+    { label = "Sessiz", action = { type = "media", key = "mute" } },
+    { label = "Sesi kıs", action = { type = "media", key = "volume_down" } },
+    { label = "Sesi aç", action = { type = "media", key = "volume_up" } },
+] }
+
+[[slices]]
+label = "Ekran alıntısı"
+action = { type = "system", command = "screenshot" }
+
+[[slices]]
+label = "Kaydet"
+icon = "save"
+action = { type = "hotkey", keys = "Ctrl+S" }

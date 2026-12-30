@@ -1,0 +1,40 @@
+# MouseTwist teması. Kendi temanı yapmak için bu dosyayı yeni bir adla
+# %APPDATA%\MouseTwist\themes klasörüne kopyala; dosyanın adı temanın kimliğidir.
+# Renkler "#RRGGBB" veya saydamlıkla birlikte "#RRGGBBAA" biçimindedir.
+name = "Twist"
+
+[shape]
+twist = 30       # kanatların kıvrımı, derece: -45 ile 45 arası
+gap = 0          # dilimlerin arası: 0-12
+corner = 0       # köşe yuvarlaklığı: 0-20 (kıvrım 0 iken kullanılır)
+hub = 76.5       # merkezin yarıçapı: 50-77
+
+[font]
+family = "Segoe UI"   # bilgisayarda kurulu bir yazı tipi
+size = 13             # 10-16
+weight = 600          # 300-900
+
+[colors]
+slices = ["#DE5422", "#761C52"]   # 1-6 renk; çark boyunca gidip geri döner
+shade = "#28061C"                 # isteğe bağlı: dilimin gölgede kalan kenarı
+glow = "#FF965A"                  # isteğe bağlı: dilimin ışık alan kenarı
+text = "#FFFFFF"
+hub = "#FFF3DF"
+hub_text = "#3B0F26"
+hub_detail = "#8A4A4A"
+hover = "#FFF3DF"                 # seçilen dilim
+hover_text = "#3B0F26"
+hover_icon = "#C43A24"
+shadow = "#3B0F2680"
+# İsteğe bağlı: icon, line (kenar çizgisi), hover_frame (seçilenin iç çerçevesi)
+
+[effects]
+shadow = "soft"      # none, soft, hard
+rim = "none"         # none, ticks (kenarda ölçek çizgileri)
+blur = false         # yarı saydam dilimlerin arkasını buzlu cam yapar
+hover_scale = 1.03   # seçilen dilimin büyümesi: 1-1.1
+
+[animation]
+open = "spin"        # none, fade, pop, spin
+open_ms = 170        # 0-400
+hover_ms = 90        # 0-300

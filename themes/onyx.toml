@@ -1,0 +1,35 @@
+# Tamamen siyah. Seçilen dilim beyaz çerçeveyle belli olur.
+name = "Onyx"
+
+[shape]
+twist = 0
+gap = 4
+corner = 7
+hub = 70
+
+[font]
+family = "Segoe UI"
+size = 13
+weight = 600
+
+[colors]
+slices = ["#000000"]
+text = "#B4B4B4"
+hub = "#000000"
+hub_text = "#FFFFFF"
+hub_detail = "#A8A8A8"
+hover = "#000000"
+hover_text = "#FFFFFF"
+hover_icon = "#FFFFFF"
+hover_frame = "#FFFFFF"
+
+[effects]
+shadow = "none"
+rim = "none"
+blur = false
+hover_scale = 1
+
+[animation]
+open = "pop"
+open_ms = 130
+hover_ms = 80

@@ -1,0 +1,40 @@
+name: Release
+
+# A tag such as v0.1.0 builds the program and prepares a draft release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Without this the program needs the Visual C++ runtime, which not every
+      # computer has.
+      RUSTFLAGS: -C target-feature=+crt-static
+      TARGET: x86_64-pc-windows-msvc
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup update stable && rustup default stable
+      - name: Compare the tag with the version
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ("v$version" -ne $env:TAG) { throw "The tag is $env:TAG, the version is $version" }
+      - run: cargo test --workspace --locked --target $env:TARGET
+      - run: cargo build --release --locked --target $env:TARGET
+      - name: Pack
+        run: |
+          New-Item -ItemType Directory MouseTwist | Out-Null
+          Copy-Item "target/$env:TARGET/release/mousetwist.exe", README.md, README.tr.md, LICENSE MouseTwist
+          $zip = "MouseTwist-$env:TAG-windows-x64.zip"
+          Compress-Archive MouseTwist $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          (Get-Content -Raw docs/release-notes.md) + "`nSHA-256 of ``$zip``:`n`n``````text`n$hash`n```````n" | Set-Content notes.md
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:TAG "MouseTwist-$env:TAG-windows-x64.zip" --draft --prerelease --verify-tag --title "MouseTwist $env:TAG (beta)" --notes-file notes.md

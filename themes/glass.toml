@@ -1,0 +1,36 @@
+# Buzlu cam. Koyu ton, yazıların beyaz sayfaların üstünde de okunmasını sağlar.
+name = "Glass"
+
+[shape]
+twist = 0
+gap = 5
+corner = 10
+hub = 69
+
+[font]
+family = "Segoe UI"
+size = 13
+weight = 600
+
+[colors]
+slices = ["#1A2238A8"]
+line = "#FFFFFF8C"
+text = "#FFFFFF"
+hub = "#12182BC8"
+hub_text = "#FFFFFF"
+hub_detail = "#D5DDF0"
+hover = "#FFFFFFF0"
+hover_text = "#1A2238"
+hover_icon = "#0B7285"
+shadow = "#0A102059"
+
+[effects]
+shadow = "soft"
+rim = "none"
+blur = true
+hover_scale = 1.02
+
+[animation]
+open = "pop"
+open_ms = 160
+hover_ms = 100

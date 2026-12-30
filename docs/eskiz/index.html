@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MouseTwist eskizi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@500;600;800&family=Outfit:wght@400;600;700&family=Schibsted+Grotesk:wght@500;700&display=swap">
+<style>
+/* Tema = sahne renkleri + çark renkleri. Rust sürümünde aynı alanlar TOML dosyasına taşınır. */
+body[data-t=twist]{
+  --sky:#cfe8ee;--sun:#fff8e8;--l1:#b4d8e1;--l2:#94c3d0;--l3:#6fa6b8;--l4:#47809a;--page:#3b0f26;
+  --font:Outfit,"Segoe UI",sans-serif;--wt:600;--fs:14px;
+  --line:transparent;--text:#fff;--dim:#8a4a4a;--hub:#fff3df;--hubtext:#3b0f26;
+  --on:#fff3df;--ontext:#3b0f26;--onicon:#c43a24;--icon:#fff;
+  --orn:transparent;--shadow:drop-shadow(0 14px 20px #3b0f2666);--bar:#3b0f26;--bartext:#fff3df;--sel:#fff3df;--seltext:#3b0f26}
+body[data-t=onyx]{
+  --sky:#e6e6e6;--sun:#fff;--l1:#d2d2d2;--l2:#bababa;--l3:#9c9c9c;--l4:#7c7c7c;--page:#000;
+  --font:Manrope,"Segoe UI",sans-serif;--wt:600;--fs:13px;
+  --fill:#000;--line:transparent;--text:#b4b4b4;--dim:#a8a8a8;--hub:#000;--hubtext:#fff;
+  --on:#000;--ontext:#fff;--onicon:#fff;--icon:#b4b4b4;
+  --orn:transparent;--shadow:none;--bar:#000;--bartext:#fff;--sel:#fff;--seltext:#000}
+/* Zemin hep tam siyah; seçim dilimin içindeki beyaz çerçeveyle belli olur. */
+.ring{fill:none}
+body[data-t=onyx] .on .ring{stroke:#fff;stroke-width:2}
+body[data-t=twist] .seg{fill:var(--g)}
+body[data-t=twist] .hub{stroke:var(--hub);stroke-width:9}
+body[data-t=twist] .tab{font-size:13px}
+body[data-t=twist] .on .seg{fill:var(--on)}
+body[data-t=twist] [data-s].on .seg{transform:scale(1.03);transform-origin:320px 320px}
+body[data-t=glass]{
+  --sky:#0f6f86;--sun:#ffd9a0;--l1:#e8846b;--l2:#c9506a;--l3:#7d2f6b;--l4:#331a50;--page:#fff;
+  --font:Figtree,"Segoe UI",sans-serif;--wt:600;--fs:13px;
+  --fill:#ffffff30;--line:#ffffff8c;--text:#fff;--dim:#fff;--hub:#1a103a80;--hubtext:#fff;
+  --on:#fffffff0;--ontext:#2b1746;--onicon:#b32d5c;--icon:#fff;
+  --orn:transparent;--shadow:drop-shadow(0 10px 22px #1a0c3055);--bar:#24123df2;--bartext:#fff;--sel:#fff;--seltext:#2b1746}
+body[data-t=paper]{
+  --sky:#2f55d4;--sun:#ffd23f;--l1:#2748bb;--l2:#203c9f;--l3:#193083;--l4:#122466;--page:#fff;
+  --font:"Schibsted Grotesk","Segoe UI",sans-serif;--wt:500;--fs:13px;
+  --fill:#fff;--line:#1b2f80;--text:#16245e;--dim:#4a5688;--hub:#fff;--hubtext:#16245e;
+  --on:#ffd23f;--ontext:#16245e;--onicon:#16245e;--icon:#2f55d4;
+  --orn:#1b2f80;--shadow:drop-shadow(7px 9px 0 #0b174a);--bar:#fff;--bartext:#16245e;--sel:#16245e;--seltext:#fff}
+body[data-t=terminal]{
+  --sky:#0a1510;--sun:#12281c;--l1:#0d1d15;--l2:#0b1812;--l3:#08120d;--l4:#050b08;--page:#8df0b0;
+  --font:"JetBrains Mono",Consolas,monospace;--wt:500;--fs:12px;
+  --fill:#06100bf5;--line:#3d8a5b;--text:#8df0b0;--dim:#6cc68c;--hub:#06100b;--hubtext:#8df0b0;
+  --on:#8df0b0;--ontext:#06100b;--onicon:#06100b;--icon:#8df0b0;
+  --orn:#3d8a5b;--shadow:none;--bar:#06100b;--bartext:#8df0b0;--sel:#8df0b0;--seltext:#06100b}
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden;background:var(--sky);color:var(--page);font:16px/1.45 var(--font)}
+main{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+main:focus-visible{outline:3px solid var(--sel);outline-offset:-3px}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+header{position:absolute;z-index:1;left:clamp(16px,3vw,36px);top:clamp(14px,3vh,30px);max-width:min(330px,calc(100% - 32px));pointer-events:none}
+h1{margin:0 0 6px;font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:700}
+header p{margin:0}
+
+#wheel{position:absolute;width:640px;height:640px;margin:-320px 0 0 -320px;pointer-events:none;transform:scale(var(--s,1))}
+#wheel[hidden]{display:none}
+#wheel.in{animation:pop .13s ease-out}
+@keyframes pop{from{scale:.86}}
+#blur{position:absolute;inset:0;display:none}
+body[data-t=glass] #blur{display:block;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+#wheel svg.shape{position:absolute;inset:0;width:640px;height:640px;overflow:visible;filter:var(--shadow)}
+.seg{fill:var(--fill);stroke:var(--line);stroke-width:1.5}
+.on .seg{fill:var(--on)}
+.hub{fill:var(--hub);stroke:var(--line);stroke-width:1.5}
+.orn{fill:none;stroke:var(--orn);stroke-linecap:round}
+.it{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;text-align:center;color:var(--text);font-size:var(--fs);font-weight:var(--wt);line-height:1.1}
+.it svg,.bt svg{fill:none;stroke:var(--icon);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.it svg{width:26px;height:26px}
+.tab svg{width:20px;height:20px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid currentColor}
+.it.on{color:var(--ontext)}
+.it.on svg{stroke:var(--onicon)}
+#hub{position:absolute;left:320px;top:320px;width:122px;transform:translate(-50%,-50%);text-align:center;color:var(--hubtext);line-height:1.12}
+#hub b{display:block;font-size:17px;font-weight:600}
+#hub span{display:block;margin-top:5px;font-size:13px;color:var(--dim)}
+body[data-t=glass] #hub span{color:#fff}
+
+#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:10px;background:var(--bar);color:var(--bartext);opacity:0;transition:opacity .15s;pointer-events:none}
+#toast.show{opacity:1}
+body[data-t=terminal] #toast{border:1px solid var(--line);border-radius:0}
+
+footer{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding:10px clamp(12px,3vw,36px);background:var(--bar);color:var(--bartext)}
+fieldset{display:flex;align-items:center;gap:2px;margin:0;padding:0;border:0}
+legend{float:left;padding:0 10px 0 0;font-size:15px}
+button{min-height:44px;padding:0 13px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer}
+body[data-t=terminal] button{border-radius:0}
+button:hover{background:color-mix(in srgb,var(--bartext) 14%,transparent)}
+button[aria-pressed=true]{background:var(--sel);color:var(--seltext)}
+button:focus-visible{outline:2px solid var(--bartext);outline-offset:2px}
+output{min-width:2ch;text-align:center}
+@media(max-width:1080px){header{position:static;max-width:none;padding:14px clamp(16px,3vw,36px) 12px}}
+@media(max-width:620px){legend{display:none}footer{gap:4px 12px}button{padding:0 10px}header p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#wheel.in{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body data-t="twist">
+<header><h1>MouseTwist</h1><p id="help"></p></header>
+<main id="stage" tabindex="0" aria-label="Deneme masaüstü. Boşluk menüyü açar, oklar gezinir, Enter seçer, Esc kapatır.">
+  <svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="905" cy="215" r="105" fill="var(--sun)"/>
+    <path fill="var(--l1)" d="M0 390C180 300 330 330 500 385S850 300 1200 370V700H0Z"/>
+    <path fill="var(--l2)" d="M0 470C220 520 350 400 590 445S960 520 1200 425V700H0Z"/>
+    <path fill="var(--l3)" d="M0 560C190 480 400 540 620 555S1010 480 1200 540V700H0Z"/>
+    <path fill="var(--l4)" d="M0 625C260 580 460 660 700 630S1050 590 1200 640V700H0Z"/>
+  </svg>
+  <div id="wheel" hidden><div id="blur"></div><svg class="shape" viewBox="0 0 640 640" aria-hidden="true"></svg><div id="items"></div><div id="hub"></div></div>
+  <div id="toast" role="status"></div>
+</main>
+<footer>
+  <fieldset id="themes"><legend>Tema</legend></fieldset>
+  <fieldset id="modes"><legend>Açma</legend></fieldset>
+  <fieldset><legend>Dilim</legend><button id="less" aria-label="Dilim azalt">−</button><output id="count"></output><button id="more" aria-label="Dilim artır">+</button></fieldset>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),wheel=$('wheel'),shape=wheel.querySelector('svg');
+
+const ICON={
+  folder:'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
+  mail:'M3 6h18v12H3zM3 7l9 7 9-7',
+  file:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+  play:'M7 4l13 8-13 8z',
+  prev:'M19 5l-10 7 10 7zM5 5v14',
+  next:'M5 5l10 7-10 7zM19 5v14',
+  mute:'M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4',
+  up:'M4 9h4l5-4v14l-5-4H4zM19 9v6M16 12h6',
+  down:'M4 9h4l5-4v14l-5-4H4zM16 12h6',
+  shot:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  save:'M4 4h12l4 4v12H4zM8 4v5h7V4M8 20v-6h8v6',
+  term:'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4',
+  note:'M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6',
+  cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  calc:'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
+  lock:'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+  open:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',
+  copy:'M9 9h11v11H9zM5 15H4V4h11v1',
+  clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+  apps:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  win:'M3 5h18v14H3zM3 9h18M12 12v4M10 14h4',
+  gear:'M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h7M15 17h5M13 15v4',
+  brush:'M20 4c-6 2-10 6-12 10l2 2c4-2 8-6 10-12M8 14c-3 0-4 2-4 6 4 0 6-1 6-4',
+  tap:'M8 3h8a3 3 0 0 1 3 3v9a7 7 0 0 1-14 0V6a3 3 0 0 1 3-3M12 3v7M5 10h14',
+  check:'M5 12l5 5 9-10',
+  dot:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+  pin:'M9 3h6l-1 7 3 3H7l3-3zM12 13v8'
+};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+
+const APP=[['Aç','open'],['Yönetici olarak aç','shield'],['Yeni pencere','win'],['Sabitli dosyalar','pin']];
+const FILE=[['Aç','open'],['Klasörde göster','folder'],['Yolu kopyala','copy'],['Birlikte aç','apps']];
+const DIR=[['Aç','open'],['Son dosyalar','clock'],['Terminalde aç','term'],['Yolu kopyala','copy']];
+const MEDIA=[['Önceki','prev'],['Oynat','play'],['Sonraki','next'],['Sessiz','mute'],['Sesi aç','up'],['Sesi kıs','down']];
+// kind: app | file | dir | group | act. Dosya, klasör ve grup tıklayınca yay açar; uygulama ve işlem hemen çalışır.
+const ALL=[
+  {n:'Projeler',i:'folder',kind:'dir',d:'Klasör',tabs:DIR},
+  {n:'Tarayıcı',i:'globe',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Posta',i:'mail',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Rapor.docx',i:'file',kind:'file',d:'Dosya',tabs:FILE},
+  {n:'Medya',i:'play',kind:'group',d:'Grup, 6 öğe',tabs:MEDIA},
+  {n:'Ekran alıntısı',i:'shot',kind:'act',d:'Sistem'},
+  {n:'Kaydet',i:'save',kind:'act',d:'Ctrl + S'},
+  {n:'Terminal',i:'term',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Notlar',i:'note',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Takvim',i:'cal',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Hesap makinesi',i:'calc',kind:'app',d:'Uygulama',tabs:APP},
+  {n:'Kilitle',i:'lock',kind:'act',d:'Sistem'}
+];
+// Ayarlar her zaman son dilimdir; dilim sayısı değişse de kaybolmaz.
+const SET={n:'Ayarlar',i:'gear',kind:'set',d:'MouseTwist',tabs:[['Uygulamayı aç','open'],['Tema değiştir','brush'],['Açma modu','tap']]};
+const THEME={ // gap: dilim aralığı, r: dilim köşesi, tr: sekme köşesi, tw: kanat kıvrımı (derece), sw: önizleme renkleri
+  twist:{n:'Twist',gap:0,r:0,tgap:4,tr:0,tw:30,sw:['#e05a26','#7a1f52']},
+  onyx:{n:'Onyx',gap:4,r:7,tgap:4,tr:9,sw:['#000','#000']},
+  glass:{n:'Glass',gap:5,r:10,tgap:5,tr:13,sw:['#4fb0c4','#e8846b']},
+  paper:{n:'Paper',gap:0,r:0,tgap:0,tr:0,sw:['#fff','#2f55d4']},
+  terminal:{n:'Terminal',gap:4,r:0,tgap:4,tr:0,sw:['#06100b','#8df0b0']}
+};
+const MODE={hold:'Basılı tut',click:'Tıkla'};
+const HELP={
+  hold:'Yan fare tuşunu basılı tut, dilime git, bırak. Dışarı doğru itersen sekmeler açılır. Eskizde sol tuş da çalışır.',
+  click:'Yan fare tuşuna bas, dilime tıkla. Dosya, klasör ve grup sekme açar; uygulamada sekmeler sağ tıkta. Eskizde sol tuş da çalışır.'
+};
+const HUB=70,IN=74,OUT=190,EDGE=194,TIN=198,TOUT=272,STEP=26,HOLD=150,C=320;
+
+let L=[],sub=null,theme='twist',mode='hold',n=8;
+try{const s=JSON.parse(localStorage.mousetwist||'{}');if(THEME[s.theme])theme=s.theme;if(MODE[s.mode])mode=s.mode;if(s.n>=4&&s.n<=12)n=s.n}catch{}
+let open=false,latched=false,moved=false,cx=0,cy=0,sx=0,sy=0,scale=1,hov=null,tab=null,arc=null,page=0,press=null,toastTimer,intro=false;
+
+const rad=a=>a*Math.PI/180;
+const pt=(r,a)=>[C+r*Math.sin(rad(a)),C-r*Math.cos(rad(a))];
+const P=(r,a)=>pt(r,a).map(v=>v.toFixed(2)).join(' ');
+const diff=(a,b)=>((a-b+540)%360)-180;
+const mid=i=>i*360/n;
+// Ayarlar içinde "Tema değiştir" ve "Açma modu" aynı yayın içeriğini değiştirir.
+const SUB={
+  theme:()=>Object.entries(THEME).map(([k,t])=>[t.n,k===theme?'check':'dot',k,t.sw]),
+  mode:()=>Object.entries(MODE).map(([k,t])=>[t,k===mode?'check':'dot',k])
+};
+const allTabs=()=>arc===null?[]:sub?SUB[sub]():L[arc].tabs;
+const per=()=>sub?5:4; // tema listesi 5 seçenekle tek sayfaya sığar
+const pageTabs=()=>allTabs().slice(page*per(),(page+1)*per());
+// Kanat kıvrımı: yarıçap büyüdükçe açı kayar. Çizim ve seçim aynı değeri kullanır.
+const bend=r=>{const t=THEME[theme].tw||0;return r<=EDGE?t*(Math.max(r,HUB)-132)/116:t*.2*(Math.min(r,TOUT)-235)/74};
+// Alt ve sol dilimlerde sıra ters döner; sekmeler hep soldan sağa, yukarıdan aşağı okunur.
+const slot=(k,len)=>mid(arc)>90&&mid(arc)<=270?len-1-k:k;
+
+// Köşeleri yuvarlatılmış halka dilimi; aralık her yarıçapta aynı genişlikte kalır.
+function sector(r0,r1,a0,a1,gap,cr){
+  if(THEME[theme].tw){
+    const g=r=>gap/2/r*180/Math.PI,k=[0,1,2,3,4,5,6].map(j=>r0+(r1-r0)*j/6);
+    return'M'+k.map(r=>P(r,a0+bend(r)+g(r))).join('L')+`A${r1} ${r1} 0 0 1 `+[...k].reverse().map(r=>P(r,a1+bend(r)-g(r))).join('L')+`A${r0} ${r0} 0 0 0 ${P(r0,a0+bend(r0)+g(r0))}Z`;
+  }
+  const deg=(len,r)=>len/r*180/Math.PI;
+  const i0=a0+deg(gap/2,r0),i1=a1-deg(gap/2,r0),o0=a0+deg(gap/2,r1),o1=a1-deg(gap/2,r1);
+  const big=a1-a0>180?1:0;
+  if(!cr)return`M${P(r0,i0)}L${P(r1,o0)}A${r1} ${r1} 0 ${big} 1 ${P(r1,o1)}L${P(r0,i1)}A${r0} ${r0} 0 ${big} 0 ${P(r0,i0)}Z`;
+  const co=deg(cr,r1),ci=deg(cr,r0);
+  return`M${P(r0+cr,i0)}L${P(r1-cr,o0)}Q${P(r1,o0)} ${P(r1,o0+co)}A${r1} ${r1} 0 ${big} 1 ${P(r1,o1-co)}Q${P(r1,o1)} ${P(r1-cr,o1)}L${P(r0+cr,i1)}Q${P(r0,i1)} ${P(r0,i1-ci)}A${r0} ${r0} 0 ${big} 0 ${P(r0,i0+ci)}Q${P(r0,i0)} ${P(r0+cr,i0)}Z`;
+}
+const line=(r0,r1,a)=>`M${P(r0,a)}L${P(r1,a)}`;
+// Twist: renk çark boyunca turuncudan mora gidip döner; her kanadın bir kenarı komşusunun gölgesinde kalır.
+const blend=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const ember=i=>blend([222,84,34],[118,28,82],1-Math.abs(2*i/n-1));
+const css=c=>`rgb(${c})`;
+function shade(id,c,r,a0,a1){
+  if(theme!=='twist')return'';
+  const[x1,y1]=pt(r,a0),[x2,y2]=pt(r,a1);
+  return`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="${css(blend(c,[40,6,28],.55))}"/><stop offset=".3" stop-color="${css(c)}"/><stop offset="1" stop-color="${css(blend(c,[255,150,90],.16))}"/></linearGradient>`;
+}
+
+// Dilimin 5 px içinden geçen seçim çerçevesi (yalnızca Onyx).
+const ring=(r0,r1,a0,a1,gap,cr)=>theme==='onyx'?`<path class="ring" d="${sector(r0+5,r1-5,a0,a1,gap+10,cr-3)}"/>`:'';
+
+function ornament(){
+  if(theme==='terminal')return`<path class="orn" stroke-width="1" d="${[...Array(72)].map((_,i)=>line(i%6?186:181,189,i*5)).join('')}"/>`;
+  return'';
+}
+function build(){
+  const T=THEME[theme],half=180/n,cut=[];
+  let s='',h='';
+  const labelW=Math.min(98,2*132*Math.sin(rad(half))-10);
+  for(let i=0;i<n;i++){
+    const m=mid(i),d=sector(IN,OUT,m-half,m+half,T.gap,T.r),[x,y]=pt(133,m);
+    cut.push(d);
+    s+=shade(`g${i}`,ember(i),132,m-half,m+half)+`<g data-s="${i}" style="--g:url(#g${i})"><path class="seg" d="${d}"/>${ring(IN,OUT,m-half,m+half,T.gap,T.r)}</g>`;
+    h+=`<div class="it" data-s="${i}" style="left:${x}px;top:${y}px;width:${labelW}px">${icon(L[i].i)}${n<=10?`<span>${L[i].n}</span>`:''}</div>`;
+  }
+  s+=ornament()+`<circle class="hub" cx="${C}" cy="${C}" r="${HUB}"/>`;
+  const list=pageTabs(),span=list.length*STEP;
+  list.forEach(([name,ic,,sw],k)=>{
+    const a0=mid(arc)-span/2+slot(k,list.length)*STEP,m=a0+STEP/2,d=sector(TIN,TOUT,a0,a0+STEP,T.tgap,T.tr),[x,y]=pt((TIN+TOUT)/2,m);
+    cut.push(d);
+    s+=shade(`t${k}`,ember(arc),235,a0,a0+STEP)+`<g data-k="${k}" style="--g:url(#t${k})"><path class="seg" d="${d}"/>${ring(TIN,TOUT,a0,a0+STEP,T.tgap,T.tr)}</g>`;
+    h+=`<div class="it tab" data-k="${k}" style="left:${x}px;top:${y}px;width:${64+30*Math.cos(rad(m))**2}px">${sw?`<i class="sw" style="background:linear-gradient(90deg,${sw[0]} 50%,${sw[1]} 50%)"></i>`:icon(ic)}<span>${name}${sub&&ic==='check'?' ✓':''}</span></div>`;
+  });
+  cut.push(`M${C-HUB} ${C}a${HUB} ${HUB} 0 1 1 ${HUB*2} 0a${HUB} ${HUB} 0 1 1 ${-HUB*2} 0Z`);
+  shape.innerHTML=s;$('items').innerHTML=h;$('blur').style.clipPath=`path("${cut.join('')}")`;
+  paint();
+}
+function paint(){
+  for(const e of wheel.querySelectorAll('[data-s]'))e.classList.toggle('on',+e.dataset.s===hov);
+  for(const e of wheel.querySelectorAll('[data-k]'))e.classList.toggle('on',+e.dataset.k===tab);
+  const it=hov===null?null:L[hov],pages=arc===null?1:Math.ceil(allTabs().length/per());
+  let a='İptal',b='Bir dilim seç';
+  if(it){a=tab===null?it.n:pageTabs()[tab][0];b=tab===null?it.d:it.n}
+  if(sub&&hov===arc)b=sub==='theme'?'Tema seç':'Açma modu seç';
+  if(pages>1&&hov===arc)b=`Tekerlek: sayfa ${page+1}/${pages}`;
+  $('hub').innerHTML=`<b>${a}</b><span>${b}</span>`;
+}
+function setArc(i,to=null){if(arc===i&&sub===to)return;arc=i;sub=to;page=0;tab=null;build()}
+
+function place(){
+  const w=stage.clientWidth,h=stage.clientHeight,m=TOUT+6;
+  scale=Math.min(1,w/(2*m),h/(2*m));
+  const e=m*scale;
+  cx=Math.max(e,Math.min(w-e,cx));cy=Math.max(e,Math.min(h-e,cy));
+  wheel.style.cssText=`left:${cx}px;top:${cy}px;--s:${scale}`;
+}
+function show(x,y,latch){
+  intro=false;
+  cx=sx=x;cy=sy=y;place();
+  open=true;latched=latch;moved=false;hov=tab=arc=sub=null;page=0;
+  wheel.hidden=false;wheel.classList.remove('in');void wheel.offsetWidth;wheel.classList.add('in');
+  build();
+}
+function close(){open=latched=false;hov=tab=arc=sub=null;wheel.hidden=true}
+function say(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function activate(){
+  if(hov===null){close();say('İptal edildi');return}
+  const it=L[hov],pickd=tab===null?null:pageTabs()[tab],name=pickd&&pickd[0];
+  if(['group','set'].includes(it.kind)&&!name){setArc(hov);latched=true;return paint()}
+  if(it.kind==='set'){
+    latched=true;
+    if(sub){ // Seçim anında uygulanır, çark açık kalır; başka tema da denenebilir.
+      if(sub==='theme')theme=pickd[2];else mode=pickd[2];
+      settings();build();return say(`${sub==='theme'?'Tema':'Açma modu'}: ${name}`);
+    }
+    if(tab>0)return setArc(hov,tab===1?'theme':'mode'),paint();
+    close();return say('MouseTwist ayarlar penceresi açılır');
+  }
+  close();say(name?`${it.n}: ${name}`:`${it.n} ${it.kind==='act'?'çalıştı':'açıldı'}`);
+}
+function pick(x,y,again){
+  // Kenarda çark kayınca imleç bir dilimin üstünde doğar; hareket olmadan seçim yapılmaz.
+  if(!moved){if(Math.hypot(x-sx,y-sy)<8)return;moved=true}
+  const dx=(x-cx)/scale,dy=(y-cy)/scale,d=Math.hypot(dx,dy),a=(Math.atan2(dx,-dy)*180/Math.PI-bend(d)+720)%360;
+  const i=Math.round(a/(360/n))%n;
+  if(d<IN-2){if(!latched)setArc(null);hov=tab=null;return paint()}
+  if(arc!==null){
+    const len=pageTabs().length,span=len*STEP,q=diff(a,mid(arc));
+    if(d>EDGE&&Math.abs(q)<=span/2+(latched?0:8)&&(!latched||d<=TOUT+4)){
+      hov=arc;tab=slot(Math.max(0,Math.min(len-1,Math.floor((q+span/2)/STEP))),len);return paint();
+    }
+    if(d<=EDGE&&Math.abs(q)<=180/n+(latched?0:6)){hov=arc;tab=null;return paint()}
+  }
+  tab=null;
+  if(latched){hov=d<=EDGE?i:null;return paint()}
+  hov=i;
+  if(d>EDGE&&L[i].tabs){setArc(i);if(!again)return pick(x,y,true)}
+  else setArc(null);
+  paint();
+}
+const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+
+stage.addEventListener('pointerdown',e=>{
+  const[x,y]=at(e);
+  if(open&&latched){
+    moved=true;pick(x,y);
+    if(e.button===2){if(hov!==null&&L[hov].tabs)setArc(hov);paint();return}
+    if(e.button===0){
+      const it=hov===null?null:L[hov];
+      if(it&&tab===null&&arc!==hov&&['file','dir','group','set'].includes(it.kind)){setArc(hov);return paint()}
+      const hub=Math.hypot(x-cx,y-cy)<IN*scale;
+      if(it||hub||mode==='click')return activate();
+    }
+    close();
+  }
+  if(e.button===2)return;
+  stage.setPointerCapture(e.pointerId);
+  if(mode==='click')return show(x,y,true);
+  press={x,y,timer:setTimeout(()=>{if(press){show(press.x,press.y,false);press.shown=true}},HOLD)};
+});
+stage.addEventListener('pointermove',e=>{
+  const[x,y]=at(e);
+  if(open)pick(x,y);else if(press){press.x=x;press.y=y}
+});
+stage.addEventListener('pointerup',()=>{
+  if(!press)return;
+  clearTimeout(press.timer);const shown=press.shown;press=null;
+  if(!shown)say('Kısa basış: menü açılmaz, tuş normal işini yapar');
+  else if(open&&!latched)activate();
+});
+stage.addEventListener('pointercancel',()=>{if(press)clearTimeout(press.timer);press=null;if(!latched)close()});
+stage.addEventListener('wheel',e=>{
+  if(!open||arc===null)return;
+  const pages=Math.ceil(allTabs().length/per());if(pages<2)return;
+  e.preventDefault();page=(page+(e.deltaY>0?1:pages-1))%pages;tab=null;build();pick(...at(e));
+},{passive:false});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+// Yan tuşlar tarayıcıda ileri/geri gitmesin, orta tuş kaydırma başlatmasın.
+for(const t of['mousedown','mouseup','auxclick'])stage.addEventListener(t,e=>{if(e.button)e.preventDefault()});
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&open){if(press)clearTimeout(press.timer);press=null;close();return}
+  if(document.activeElement!==stage)return;
+  if(e.key===' '&&!e.repeat){e.preventDefault();show(stage.clientWidth/2,stage.clientHeight/2,true);moved=true;hov=0;return paint()}
+  if(!open||!latched)return;
+  const step={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(step){
+    if(tab!==null||sub){const l=pageTabs().length;tab=((tab??(step>0?-1:0))+step+l)%l}else{setArc(null);hov=((hov??0)+step+n)%n}
+  }else if(e.key==='ArrowUp'){if(hov===null||!L[hov].tabs)return;setArc(hov);tab=0}
+  else if(e.key==='ArrowDown')setArc(null);
+  else if(e.key==='Enter')return activate();
+  else return;
+  e.preventDefault();paint();
+});
+
+function settings(){
+  L=[...ALL.slice(0,n-1),SET];
+  document.body.dataset.t=theme;$('help').textContent=HELP[mode];$('count').textContent=n;
+  $('less').disabled=n<=4;$('more').disabled=n>=12;
+  for(const b of document.querySelectorAll('[data-theme-id]'))b.setAttribute('aria-pressed',b.dataset.themeId===theme);
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  try{localStorage.mousetwist=JSON.stringify({theme,mode,n})}catch{}
+}
+// Ayar değişince sonuç hemen görülsün diye çark ortada, Ayarlar yayı açık durur.
+function demo(){show(stage.clientWidth/2,stage.clientHeight/2,true);hov=n-1;setArc(n-1);tab=1;paint();intro=true}
+$('themes').insertAdjacentHTML('beforeend',Object.entries(THEME).map(([k,t])=>`<button data-theme-id="${k}">${t.n}</button>`).join(''));
+$('modes').insertAdjacentHTML('beforeend',Object.entries(MODE).map(([k,t])=>`<button data-mode="${k}">${t}</button>`).join(''));
+document.querySelector('footer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.themeId)theme=b.dataset.themeId;
+  if(b.dataset.mode)mode=b.dataset.mode;
+  if(b.id==='less')n=Math.max(4,n-1);
+  if(b.id==='more')n=Math.min(12,n+1);
+  settings();demo();
+});
+addEventListener('resize',()=>{if(!open)return;if(intro&&!moved){cx=stage.clientWidth/2;cy=stage.clientHeight/2}place()});
+settings();demo();
+}
+</script>
+</body>
+</html>
